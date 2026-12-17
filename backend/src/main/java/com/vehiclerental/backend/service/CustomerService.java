@@ -1,7 +1,7 @@
 package com.vehiclerental.backend.service;
 
 import com.vehiclerental.backend.entity.Customer;
-import com.vehiclerental.backend.exception.CustomerNotFoundException;
+import com.vehiclerental.backend.exception.ResourceNotFoundException;
 import com.vehiclerental.backend.repository.CustomerRepository;
 import org.springframework.stereotype.Service;
 
@@ -19,7 +19,7 @@ public class CustomerService {
 
     public Customer findCustomerById(Integer id) {
         return customerRepository.findById(id)
-                .orElseThrow(() -> new CustomerNotFoundException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Cliente no encontrado con el: " + id
                 ));
     }
