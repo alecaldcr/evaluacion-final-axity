@@ -4,15 +4,15 @@ services:
     container_name: java-python-final-project
     restart: unless-stopped
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: admin123
-      POSTGRES_DB: postgres
+      POSTGRES_USER: vehicle_app
+      POSTGRES_PASSWORD: VehicleApp_2026
+      POSTGRES_DB: vehicle_rental
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      test: ["CMD-SHELL", "pg_isready -U vehicle_app -d vehicle_rental"]
       interval: 10s
       timeout: 5s
       retries: 5

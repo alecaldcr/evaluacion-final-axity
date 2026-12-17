@@ -15,7 +15,7 @@ public class Customer {
     @Column(nullable = false, length = 150)
     private String nombre;
 
-    @Column(name = "fechaNacimiento", nullable = false)
+    @Column(name = "fecha_nacimiento", nullable = false)
     private LocalDate fechaNacimiento;
 
     @Column(nullable = false, length = 15)
