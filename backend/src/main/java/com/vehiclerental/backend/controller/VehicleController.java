@@ -1,30 +1,43 @@
 package com.vehiclerental.backend.controller;
 
-import com.vehiclerental.backend.entity.Vehicle;
+import com.vehiclerental.backend.dto.VehicleRequestDTO;
+import com.vehiclerental.backend.dto.VehicleResponseDTO;
 import com.vehiclerental.backend.service.VehicleService;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/vehicles")
 public class VehicleController {
+
     private final VehicleService vehicleService;
 
     public VehicleController(VehicleService vehicleService) {
         this.vehicleService = vehicleService;
     }
 
+    // GET /api/vehicles/{id}
     @GetMapping("/{id}")
-    public Vehicle findById(@PathVariable Integer id) {
+    public VehicleResponseDTO findById(@PathVariable Integer id) {
+
         return vehicleService.findById(id);
     }
 
+    // POST /api/vehicles
     @PostMapping
-    public Vehicle save(@RequestBody Vehicle vehicle){
-        return vehicleService.save(vehicle);
+    @ResponseStatus(HttpStatus.CREATED)
+    public VehicleResponseDTO save(
+            @RequestBody VehicleRequestDTO requestDTO) {
+
+        return vehicleService.save(requestDTO);
     }
 
+    // DELETE /api/vehicles/{id}
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Integer id){
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Integer id) {
+
         vehicleService.delete(id);
     }
 }

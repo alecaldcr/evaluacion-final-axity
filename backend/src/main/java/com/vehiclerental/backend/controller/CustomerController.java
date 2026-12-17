@@ -1,36 +1,43 @@
 package com.vehiclerental.backend.controller;
 
-import com.vehiclerental.backend.entity.Customer;
+import com.vehiclerental.backend.dto.CustomerRequestDTO;
+import com.vehiclerental.backend.dto.CustomerResponseDTO;
 import com.vehiclerental.backend.service.CustomerService;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/customers")
 public class CustomerController {
-    // Servicio encargado de gestionar operaciones de clientess
+
     private final CustomerService customerService;
 
-    // Inyección de dependencias por constructor
     public CustomerController(CustomerService customerService) {
         this.customerService = customerService;
     }
 
-    // Endpoint 1: POST /api/customers
-    // Registra nuevo cliente
+    // POST /api/customers
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED) // Devuelve el código HTTP 201
-    public Customer saveCustomer(@RequestBody Customer customer) {
-        // Recibe JSON, lo convierte a Customer  y lo envía al servicio
-        System.out.println("===================" + customer.getFechaNacimiento() + "==============");
-        return customerService.saveCustomer(customer);
+    @ResponseStatus(HttpStatus.CREATED)
+    public CustomerResponseDTO saveCustomer(
+            @RequestBody CustomerRequestDTO requestDTO) {
+
+        return customerService.saveCustomer(requestDTO);
     }
 
-    // Endpoint 2: GET /api/customers/{id}
-    // Busca un cliente por su identificador
+    // GET /api/customers
+    @GetMapping
+    public List<CustomerResponseDTO> findAllCustomers() {
+        return customerService.findAllCustomers();
+    }
+
+    // GET /api/customers/{id}
     @GetMapping("/{id}")
-    public Customer findCustomerById(@PathVariable Integer id) {
-        // Obtiene el ID de la URL y solicita la búsqueda al servicio
+    public CustomerResponseDTO findCustomerById(@PathVariable Integer id) {
+
         return customerService.findCustomerById(id);
     }
 }

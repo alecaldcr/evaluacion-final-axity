@@ -1,31 +1,43 @@
 package com.vehiclerental.backend.controller;
 
-import com.vehiclerental.backend.entity.Rental;
+import com.vehiclerental.backend.dto.RentalRequestDTO;
+import com.vehiclerental.backend.dto.RentalResponseDTO;
 import com.vehiclerental.backend.service.RentalService;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/rentals")
 public class RentalController {
+
     private final RentalService rentalService;
 
     public RentalController(RentalService rentalService) {
         this.rentalService = rentalService;
     }
 
+    // GET /api/rentals/{id}
     @GetMapping("/{id}")
-    public Rental findById(@PathVariable Integer id) {
+    public RentalResponseDTO findById(@PathVariable Integer id) {
+
         return rentalService.findById(id);
     }
 
+    // POST /api/rentals
     @PostMapping
-    public Rental save(@RequestBody Rental rental) {
-        System.out.println("============" + rental + "==========");
-        return rentalService.save(rental);
+    @ResponseStatus(HttpStatus.CREATED)
+    public RentalResponseDTO save(
+            @RequestBody RentalRequestDTO requestDTO) {
+
+        return rentalService.save(requestDTO);
     }
 
+    // DELETE /api/rentals/{id}
     @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Integer id) {
+
         rentalService.delete(id);
     }
 }
