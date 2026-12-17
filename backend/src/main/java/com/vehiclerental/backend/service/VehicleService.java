@@ -1,3 +1,4 @@
+
 package com.vehiclerental.backend.service;
 
 import com.vehiclerental.backend.dto.VehicleRequestDTO;
@@ -9,6 +10,8 @@ import com.vehiclerental.backend.repository.VehicleRepository;
 import com.vehiclerental.backend.repository.VehicleCategoryRepository;
 
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 public class VehicleService {
@@ -44,6 +47,15 @@ public class VehicleService {
         return convertToDTO(savedVehicle);
     }
 
+    // Listar vehículos
+    public List<VehicleResponseDTO> findAll() {
+
+        return vehicleRepository.findAll()
+                .stream()
+                .map(this::convertToDTO)
+                .toList();
+    }
+
     // Buscar vehículo
     public VehicleResponseDTO findById(Integer id) {
 
@@ -53,6 +65,31 @@ public class VehicleService {
                 ));
 
         return convertToDTO(vehicle);
+    }
+
+    // Actualizar vehículo
+    public VehicleResponseDTO update(
+            Integer id,
+            VehicleRequestDTO requestDTO) {
+
+        Vehicle vehicle = vehicleRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Vehículo no encontrado con el identificador: " + id
+                ));
+
+        VehicleCategory category = categoryRepository.findById(
+                requestDTO.getIdCategoria()
+        ).orElseThrow(() -> new ResourceNotFoundException(
+                "Categoría no encontrada con el id: " + requestDTO.getIdCategoria()
+        ));
+
+        vehicle.setMarca(requestDTO.getMarca());
+        vehicle.setModelo(requestDTO.getModelo());
+        vehicle.setCategoria(category);
+
+        Vehicle updatedVehicle = vehicleRepository.save(vehicle);
+
+        return convertToDTO(updatedVehicle);
     }
 
     // Eliminar vehículo
