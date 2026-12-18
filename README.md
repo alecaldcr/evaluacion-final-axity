@@ -41,7 +41,6 @@ Actualmente, el desarrollo contempla la administración de la información del s
 
 ## 2. Estructura del proyecto
 
-```text
 vehicle-rental-system/
 │
 ├── backend/
@@ -73,23 +72,44 @@ vehicle-rental-system/
 │   ├── src/
 │   │   ├── app/
 │   │   │   ├── core/
+│   │   │   │   ├── guards/
+│   │   │   │   ├── interceptors/
+│   │   │   │   └── services/
+│   │   │   │
 │   │   │   ├── features/
-│   │   │   │   └── auth/
-│   │   │   │       ├── auth.service.ts
-│   │   │   │       └── login/
+│   │   │   │   ├── auth/
+│   │   │   │   │   └── login/
+│   │   │   │   │
+│   │   │   │   ├── categories/
+│   │   │   │   ├── customers/
+│   │   │   │   ├── dashboard/
+│   │   │   │   ├── employees/
+│   │   │   │   ├── layout/
+│   │   │   │   │   └── main-layout/
+│   │   │   │   ├── rentals/
+│   │   │   │   ├── reports/
+│   │   │   │   └── vehicles/
+│   │   │   │
 │   │   │   ├── shared/
+│   │   │   │   ├── components/
 │   │   │   │   └── models/
-│   │   │   └── environments/
+│   │   │   │
+│   │   │   ├── app.config.ts
+│   │   │   ├── app.routes.ts
+│   │   │   └── app.ts
+│   │   │
+│   │   ├── environments/
+│   │   │   └── environment.ts
 │   │   │
 │   │   └── styles.css
 │   │
 │   ├── angular.json
-│   └── package.json
+│   ├── package.json
+│   └── tsconfig.json
 │
-├── docker-compose.yml
+├── compose.yaml
 ├── .gitignore
 └── README.md
-```
 
 ## 3. Requisitos previos
 
@@ -164,7 +184,7 @@ El backend está desarrollado con Java y Spring Boot bajo una arquitectura organ
 
 Desde la carpeta `backend`:
 
-```bash
+``` bash - Levanta el Backend desde backend
 mvn spring-boot:run
 ```
 
@@ -220,7 +240,7 @@ ng serve
 La aplicación estará disponible en:
 
 ```text
-http://localhost:4200
+http://localhost:4200/login
 ```
 
 ## 7. Autenticación
@@ -265,13 +285,21 @@ Las credenciales de autenticación se envían mediante una solicitud HTTP POST.
 
 El token se utiliza para autenticar las solicitudes posteriores a los recursos protegidos.
 
-## 8. Endpoints implementados
+### Credenciales de acceso
 
-La siguiente tabla describe los endpoints existentes en los controladores del backend.
+| Usuario | Contraseña |
+|---|---|
+| `admin` | `AdminVR2026!` |
+| `lmartinez` | `LauraVR2026!` |
+| `chernandez` | `CarlosVR2026!` |
+
+## 8. Endpoints implementados e integración con el frontend
+
+El backend expone los siguientes endpoints REST para la administración del sistema de renta de vehículos. El frontend Angular consume estos servicios mediante servicios HTTP.
 
 | Método | Endpoint | Descripción |
 |---|---|---|
-| POST | `/api/auth/login` | Autenticación |
+| POST | `/api/auth/login` | Autenticación de empleados |
 | POST | `/api/customers` | Registrar cliente |
 | GET | `/api/customers` | Consultar clientes |
 | GET | `/api/customers/{id}` | Consultar cliente por ID |
@@ -291,41 +319,95 @@ La siguiente tabla describe los endpoints existentes en los controladores del ba
 | POST | `/api/rentals` | Registrar renta |
 | DELETE | `/api/rentals/{id}` | Eliminar renta |
 
-**Nota:** La existencia de un endpoint en esta tabla no implica que todas las operaciones hayan sido probadas individualmente. La actualización de vehículos está implementada, pero queda pendiente su validación mediante Postman.
+**Nota:** La existencia de un endpoint en esta tabla no implica que todas sus operaciones hayan sido probadas individualmente. La actualización de vehículos está implementada, pero queda pendiente su validación mediante Postman.
+
+### 8.1. Integración con Angular
+
+El frontend se organizó mediante componentes standalone y una arquitectura basada en funcionalidades.
+
+Los módulos contemplados son:
+
+- **Autenticación:** inicio de sesión de empleados.
+- **Dashboard:** pantalla principal del sistema.
+- **Vehículos:** administración de vehículos.
+- **Clientes:** administración de clientes.
+- **Empleados:** administración de empleados.
+- **Categorías:** consulta y administración de categorías de vehículos.
+- **Rentas:** gestión de rentas de vehículos.
+- **Reportes:** estructura inicial del módulo.
+
+La comunicación con el backend se realiza mediante `HttpClient` y servicios específicos para cada funcionalidad.
+
+La dirección base de la API se configura mediante el archivo `environment.ts`.
 
 ## 9. Seguridad y configuración
 
 El proyecto contempla los siguientes mecanismos:
 
+### Backend
+
 - Autenticación mediante Spring Security.
-- Generación y validación de JWT.
+- Generación y validación de tokens JWT.
 - Verificación de contraseñas mediante BCrypt.
-- Interceptor HTTP para adjuntar el token de autenticación.
-- Protección de recursos que requieren autenticación.
-- Configuración CORS para la comunicación entre frontend y backend.
+- Protección de los endpoints que requieren autenticación.
+- Configuración CORS para permitir la comunicación entre Angular y Spring Boot.
+- Configuración de secretos mediante variables de entorno, evitando almacenarlos directamente en `application.properties`.
+
+### Frontend
+
+- Formulario de inicio de sesión.
+- Servicio de autenticación (`AuthService`).
+- Almacenamiento del token JWT en `sessionStorage`.
+- Interceptor HTTP para adjuntar el token de autenticación a las solicitudes.
+- Guard de autenticación (`authGuard`) para proteger las rutas privadas.
+- Configuración de rutas mediante Angular Router.
+
+La autenticación permite identificar a los empleados. Actualmente, el backend asigna la autoridad `ROLE_USER` a todos los empleados autenticados; todavía no existe una diferenciación de permisos por rol administrativo.
 
 Las claves secretas, contraseñas y demás credenciales de configuración no deben publicarse en el repositorio.
 
 ## 10. Estado actual del desarrollo
 
-La etapa documentada comprende:
+El proyecto comprende los siguientes avances:
 
-- Estructura inicial del proyecto.
-- Configuración del backend.
+### 10.1. Backend
+
+- Estructura inicial del proyecto Spring Boot.
 - Configuración de PostgreSQL.
-- Entidades y repositorios.
-- Servicios y controladores REST.
+- Definición de entidades y repositorios.
+- Implementación de servicios y controladores REST.
 - Objetos DTO para solicitudes y respuestas.
 - Manejo centralizado de excepciones.
 - Configuración de Spring Security.
 - Autenticación mediante JWT.
-- Cifrado y verificación de contraseñas mediante BCrypt.
-- Configuración inicial del frontend Angular.
-- Formulario de inicio de sesión.
-- Comunicación entre Angular y Spring Boot.
-- Almacenamiento del token de autenticación en sesión.
+- Verificación de contraseñas mediante BCrypt.
+- Configuración CORS.
+- Pruebas de los endpoints mediante Postman.
+- Ejecución de pruebas automatizadas con Maven.
 
-El proyecto continúa en desarrollo y las funcionalidades adicionales se incorporarán progresivamente.
+### 10.2. Frontend
+
+- Configuración inicial del proyecto Angular.
+- Organización mediante componentes standalone.
+- Configuración de rutas de navegación.
+- Implementación del formulario de inicio de sesión.
+- Creación del servicio de autenticación.
+- Implementación del interceptor HTTP.
+- Implementación del guard de autenticación.
+- Configuración de la comunicación con el backend mediante `HttpClient`.
+- Creación de servicios para las funcionalidades de vehículos, clientes, empleados, categorías y rentas.
+- Creación de componentes para las funcionalidades anteriores.
+- Implementación de la estructura visual principal (layout y dashboard).
+- Almacenamiento del token JWT durante la sesión.
+
+### 10.3. Aspectos pendientes
+
+- Completar y validar las operaciones de cada módulo del frontend.
+- Validar individualmente las operaciones HTTP pendientes.
+- Completar la funcionalidad del módulo de reportes.
+- Realizar pruebas integrales de navegación, autenticación y operaciones entre frontend y backend.
+
+El proyecto continúa en desarrollo. La implementación de una interfaz o de un servicio no implica necesariamente que todas sus operaciones estén terminadas y validadas.
 
 ## 11. Autoría
 
