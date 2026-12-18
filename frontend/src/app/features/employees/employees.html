@@ -1,1 +1,151 @@
-<p>employees works!</p>
+
+<section class="employees-container">
+
+  <header class="page-header">
+    <div>
+      <h1>Empleados</h1>
+      <p>Registro y administración de empleados.</p>
+    </div>
+  </header>
+
+  <section class="form-card">
+    <h2>Registrar empleado</h2>
+
+    <form (ngSubmit)="saveEmployee()">
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label for="numeroEmpleado">Número de empleado</label>
+          <input
+            id="numeroEmpleado"
+            type="text"
+            name="numeroEmpleado"
+            [(ngModel)]="employeeForm.numeroEmpleado"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="nombreCompleto">Nombre completo</label>
+          <input
+            id="nombreCompleto"
+            type="text"
+            name="nombreCompleto"
+            [(ngModel)]="employeeForm.nombreCompleto"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="fechaNacimiento">Fecha de nacimiento</label>
+          <input
+            id="fechaNacimiento"
+            type="date"
+            name="fechaNacimiento"
+            [(ngModel)]="employeeForm.fechaNacimiento"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="telefono">Teléfono</label>
+          <input
+            id="telefono"
+            type="tel"
+            name="telefono"
+            [(ngModel)]="employeeForm.telefono"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="usuario">Usuario</label>
+          <input
+            id="usuario"
+            type="text"
+            name="usuario"
+            [(ngModel)]="employeeForm.usuario"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="contrasenia">Contraseña</label>
+          <input
+            id="contrasenia"
+            type="password"
+            name="contrasenia"
+            [(ngModel)]="employeeForm.contrasenia"
+            required
+          />
+        </div>
+
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" [disabled]="loading">
+          Registrar empleado
+        </button>
+      </div>
+
+    </form>
+  </section>
+
+  <section class="search-card">
+    <h2>Consultar empleado</h2>
+
+    <form (ngSubmit)="findEmployee()">
+      <div class="search-form">
+        <div class="form-group">
+          <label for="searchId">ID del empleado</label>
+          <input
+            id="searchId"
+            type="number"
+            name="searchId"
+            [(ngModel)]="searchId"
+            min="1"
+            required
+          />
+        </div>
+
+        <button type="submit" [disabled]="loading">
+          Buscar
+        </button>
+      </div>
+    </form>
+
+    <div class="employee-details" *ngIf="employee">
+      <h3>Datos del empleado</h3>
+
+      <p><strong>ID:</strong> {{ employee.id }}</p>
+      <p><strong>Número:</strong> {{ employee.numeroEmpleado }}</p>
+      <p><strong>Nombre:</strong> {{ employee.nombreCompleto }}</p>
+      <p><strong>Fecha de nacimiento:</strong> {{ employee.fechaNacimiento }}</p>
+      <p><strong>Teléfono:</strong> {{ employee.telefono }}</p>
+      <p><strong>Usuario:</strong> {{ employee.usuario }}</p>
+
+      <button
+        type="button"
+        class="delete-button"
+        (click)="deleteEmployee()"
+        [disabled]="loading"
+      >
+        Eliminar empleado
+      </button>
+    </div>
+  </section>
+
+  <p class="error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </p>
+
+  <p class="success-message" *ngIf="successMessage">
+    {{ successMessage }}
+  </p>
+
+  <p class="loading-message" *ngIf="loading">
+    Procesando solicitud...
+  </p>
+
+</section>

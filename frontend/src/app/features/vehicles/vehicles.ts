@@ -1,8 +1,7 @@
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-
 import { VehicleService } from './vehicle.service';
 import { CategoryService } from '../categories/category.service';
 
@@ -11,30 +10,36 @@ import {
   VehicleResponse
 } from '../../shared/models/vehicle.models';
 
-import { CategoryResponse } from '../../shared/models/category.models';
+import {
+  CategoryResponse
+} from '../../shared/models/category.models';
 
 @Component({
   selector: 'app-vehicles',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [
+    CommonModule,
+    FormsModule
+  ],
   templateUrl: './vehicles.html',
-  styleUrl: './vehicles.css'
+  styleUrl: './vehicles.css',
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class Vehicles implements OnInit {
 
   vehicles: VehicleResponse[] = [];
   categories: CategoryResponse[] = [];
 
-  vehicle: VehicleRequest = {
+  vehicleForm: VehicleRequest = {
     marca: '',
     modelo: '',
     idCategoria: 0
   };
 
   editingId: number | null = null;
+  loading = false;
   errorMessage = '';
   successMessage = '';
-  loading = false;
 
   constructor(
     private vehicleService: VehicleService,
@@ -47,12 +52,17 @@ export class Vehicles implements OnInit {
   }
 
   loadVehicles(): void {
+    this.loading = true;
+    this.errorMessage = '';
+
     this.vehicleService.findAll().subscribe({
       next: (data: VehicleResponse[]) => {
         this.vehicles = data;
+        this.loading = false;
       },
       error: () => {
         this.errorMessage = 'No fue posible cargar los vehículos.';
+        this.loading = false;
       }
     });
   }
@@ -69,59 +79,65 @@ export class Vehicles implements OnInit {
   }
 
   saveVehicle(): void {
+    this.loading = true;
     this.errorMessage = '';
     this.successMessage = '';
 
-    if (
-      !this.vehicle.marca.trim() ||
-      !this.vehicle.modelo.trim() ||
-      this.vehicle.idCategoria <= 0
-    ) {
-      this.errorMessage = 'Completa todos los campos.';
-      return;
+    if (this.editingId === null) {
+      this.vehicleService.save(this.vehicleForm).subscribe({
+        next: () => {
+          this.successMessage = 'Vehículo registrado correctamente.';
+          this.resetForm();
+          this.loadVehicles();
+        },
+        error: () => {
+          this.errorMessage = 'No fue posible registrar el vehículo.';
+          this.loading = false;
+        }
+      });
+    } else {
+      this.vehicleService.update(
+        this.editingId,
+        this.vehicleForm
+      ).subscribe({
+        next: () => {
+          this.successMessage = 'Vehículo actualizado correctamente.';
+          this.resetForm();
+          this.loadVehicles();
+        },
+        error: () => {
+          this.errorMessage = 'No fue posible actualizar el vehículo.';
+          this.loading = false;
+        }
+      });
     }
-
-    this.loading = true;
-
-    const request = this.editingId === null
-      ? this.vehicleService.save(this.vehicle)
-      : this.vehicleService.update(this.editingId, this.vehicle);
-
-    request.subscribe({
-      next: () => {
-        this.loading = false;
-
-        this.successMessage = this.editingId === null
-          ? 'Vehículo registrado correctamente.'
-          : 'Vehículo actualizado correctamente.';
-
-        this.resetForm();
-        this.loadVehicles();
-      },
-      error: () => {
-        this.loading = false;
-        this.errorMessage = 'No fue posible guardar el vehículo.';
-      }
-    });
   }
 
   editVehicle(vehicle: VehicleResponse): void {
     this.editingId = vehicle.id;
 
-    this.vehicle = {
+    this.vehicleForm = {
       marca: vehicle.marca,
       modelo: vehicle.modelo,
       idCategoria: vehicle.idCategoria
     };
 
-    this.successMessage = '';
     this.errorMessage = '';
+    this.successMessage = '';
   }
 
   deleteVehicle(id: number): void {
-    if (!confirm('¿Estás seguro de eliminar este vehículo?')) {
+    const confirmed = confirm(
+      '¿Estás seguro de eliminar este vehículo?'
+    );
+
+    if (!confirmed) {
       return;
     }
+
+    this.loading = true;
+    this.errorMessage = '';
+    this.successMessage = '';
 
     this.vehicleService.delete(id).subscribe({
       next: () => {
@@ -130,17 +146,22 @@ export class Vehicles implements OnInit {
       },
       error: () => {
         this.errorMessage = 'No fue posible eliminar el vehículo.';
+        this.loading = false;
       }
     });
   }
 
-  resetForm(): void {
-    this.vehicle = {
+  cancelEdit(): void {
+    this.resetForm();
+  }
+
+  private resetForm(): void {
+    this.editingId = null;
+
+    this.vehicleForm = {
       marca: '',
       modelo: '',
       idCategoria: 0
     };
-
-    this.editingId = null;
   }
 }

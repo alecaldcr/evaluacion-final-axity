@@ -11,3 +11,4 @@ export interface CustomerResponse {
   fechaNacimiento: string;
   telefono: string;
 }
+

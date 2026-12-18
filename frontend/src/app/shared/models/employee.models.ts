@@ -16,3 +16,4 @@ export interface EmployeeResponse {
   telefono: string;
   usuario: string;
 }
+

@@ -1,0 +1,166 @@
+
+.categories-container {
+  padding: 24px;
+  color: #243047;
+}
+
+.page-header {
+  margin-bottom: 24px;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+.page-header p {
+  margin-top: 6px;
+  color: #64748b;
+}
+
+.form-card,
+.search-card,
+.table-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+.form-card h2,
+.search-card h2,
+.table-card h2 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  font-size: 19px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group label {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.form-group input {
+  width: 100%;
+  max-width: 500px;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 14px;
+}
+
+.form-group input:focus {
+  outline: 2px solid #93c5fd;
+  border-color: #2563eb;
+}
+
+.form-actions {
+  margin-top: 20px;
+}
+
+.search-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  max-width: 500px;
+}
+
+.search-form .form-group {
+  flex: 1;
+}
+
+button {
+  border: none;
+  border-radius: 7px;
+  padding: 10px 16px;
+  background: #2563eb;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.category-details {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.category-details h3 {
+  margin-top: 0;
+}
+
+.delete-button {
+  margin-top: 12px;
+  background: #dc2626;
+}
+
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+th,
+td {
+  padding: 13px 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+th {
+  background: #f8fafc;
+  font-size: 13px;
+}
+
+.empty-message {
+  text-align: center;
+  color: #64748b;
+  padding: 24px;
+}
+
+.error-message {
+  color: #dc2626;
+  margin-top: 15px;
+}
+
+.success-message {
+  color: #15803d;
+  margin-top: 15px;
+}
+
+@media (max-width: 768px) {
+  .categories-container {
+    padding: 14px;
+  }
+
+  .form-card,
+  .search-card,
+  .table-card {
+    padding: 16px;
+  }
+
+  .search-form {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

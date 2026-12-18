@@ -1,42 +1,84 @@
 
-import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 
-import { environment } from '../../../environments/environment';
+import { CustomerService } from './customers.service';
 import {
   CustomerRequest,
   CustomerResponse
 } from '../../shared/models/customer.models';
 
-@Injectable({
-  providedIn: 'root'
+@Component({
+  selector: 'app-customers',
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule
+  ],
+  templateUrl: './customers.html',
+  styleUrl: './customers.css',
+  changeDetection: ChangeDetectionStrategy.Eager
 })
-export class CustomerService {
+export class Customers implements OnInit {
 
-  private readonly apiUrl = `${environment.apiUrl}/customers`;
+  customers: CustomerResponse[] = [];
 
-  constructor(private http: HttpClient) {}
+  customerForm: CustomerRequest = {
+    nombre: '',
+    fechaNacimiento: '',
+    telefono: ''
+  };
 
-  findAll(): Observable<CustomerResponse[]> {
-    return this.http.get<CustomerResponse[]>(this.apiUrl);
+  loading = false;
+  errorMessage = '';
+  successMessage = '';
+
+  constructor(
+    private customerService: CustomerService
+  ) {}
+
+  ngOnInit(): void {
+    this.loadCustomers();
   }
 
-  findById(id: number): Observable<CustomerResponse> {
-    return this.http.get<CustomerResponse>(`${this.apiUrl}/${id}`);
+  loadCustomers(): void {
+    this.loading = true;
+    this.errorMessage = '';
+
+    this.customerService.findAll().subscribe({
+      next: (data: CustomerResponse[]) => {
+        this.customers = data;
+        this.loading = false;
+      },
+      error: () => {
+        this.errorMessage = 'No fue posible cargar los clientes.';
+        this.loading = false;
+      }
+    });
   }
 
-  save(customer: CustomerRequest): Observable<CustomerResponse> {
-    return this.http.post<CustomerResponse>(this.apiUrl, customer);
-  }
+  saveCustomer(): void {
+    this.loading = true;
+    this.errorMessage = '';
+    this.successMessage = '';
 
-  update(
-    id: number,
-    customer: CustomerRequest
-  ): Observable<CustomerResponse> {
-    return this.http.put<CustomerResponse>(
-      `${this.apiUrl}/${id}`,
-      customer
-    );
+    this.customerService.save(this.customerForm).subscribe({
+      next: () => {
+        this.successMessage = 'Cliente registrado correctamente.';
+
+        this.customerForm = {
+          nombre: '',
+          fechaNacimiento: '',
+          telefono: ''
+        };
+
+        this.loadCustomers();
+      },
+      error: () => {
+        this.errorMessage = 'No fue posible registrar el cliente.';
+        this.loading = false;
+      }
+    });
   }
 }

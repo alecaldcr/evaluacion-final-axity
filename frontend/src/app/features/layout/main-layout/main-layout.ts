@@ -1,5 +1,5 @@
 
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { AuthService } from '../../auth/auth.service';
@@ -9,7 +9,8 @@ import { AuthService } from '../../auth/auth.service';
   standalone: true,
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './main-layout.html',
-  styleUrl: './main-layout.css'
+  styleUrl: './main-layout.css',
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class MainLayout {
 
@@ -23,3 +24,4 @@ export class MainLayout {
     this.router.navigate(['/login']);
   }
 }
+

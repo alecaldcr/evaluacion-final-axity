@@ -1,1 +1,120 @@
-<p>categories works!</p>
+
+<section class="categories-container">
+
+  <header class="page-header">
+    <div>
+      <h1>Categorías</h1>
+      <p>Administración de las categorías de vehículos.</p>
+    </div>
+  </header>
+
+  <section class="form-card">
+    <h2>Registrar categoría</h2>
+
+    <form (ngSubmit)="saveCategory()">
+
+      <div class="form-group">
+        <label for="nombre">Nombre de la categoría</label>
+        <input
+          id="nombre"
+          type="text"
+          name="nombre"
+          [(ngModel)]="categoryForm.nombre"
+          required
+        />
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" [disabled]="loading">
+          Registrar categoría
+        </button>
+      </div>
+
+    </form>
+  </section>
+
+  <section class="search-card">
+    <h2>Consultar categoría por ID</h2>
+
+    <form (ngSubmit)="findCategory()">
+      <div class="search-form">
+
+        <div class="form-group">
+          <label for="searchId">ID de categoría</label>
+          <input
+            id="searchId"
+            type="number"
+            name="searchId"
+            [(ngModel)]="searchId"
+            min="1"
+            required
+          />
+        </div>
+
+        <button type="submit" [disabled]="loading">
+          Buscar
+        </button>
+
+      </div>
+    </form>
+
+    <div class="category-details" *ngIf="searchedCategory">
+      <h3>Resultado de búsqueda</h3>
+
+      <p><strong>ID:</strong> {{ searchedCategory.id }}</p>
+      <p><strong>Nombre:</strong> {{ searchedCategory.nombre }}</p>
+
+      <button
+        type="button"
+        class="delete-button"
+        (click)="deleteCategory(searchedCategory.id)"
+        [disabled]="loading"
+      >
+        Eliminar categoría
+      </button>
+    </div>
+  </section>
+
+  <section class="table-card">
+    <h2>Categorías registradas</h2>
+
+    <p *ngIf="loading">Procesando solicitud...</p>
+
+    <div class="table-wrapper" *ngIf="!loading">
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let category of categories">
+            <td>{{ category.id }}</td>
+            <td>{{ category.nombre }}</td>
+          </tr>
+
+          <tr *ngIf="categories.length === 0">
+            <td colspan="2" class="empty-message">
+              No hay categorías registradas.
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+
+    </div>
+  </section>
+
+  <p class="error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </p>
+
+  <p class="success-message" *ngIf="successMessage">
+    {{ successMessage }}
+  </p>
+
+</section>

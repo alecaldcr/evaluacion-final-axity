@@ -1,48 +1,82 @@
 
 <div class="dashboard">
 
-  <div class="welcome">
+  <section class="welcome">
     <div>
-      <h1>Panel de control</h1>
-      <p>Bienvenido al sistema de gestión de alquiler de vehículos.</p>
+      <span class="section-label">INICIO</span>
+      <h1>Bienvenido al sistema</h1>
+      <p>
+        Administra las operaciones del sistema de renta de vehículos
+        desde un solo lugar.
+      </p>
     </div>
-    <span class="status">Sistema activo</span>
-  </div>
+  </section>
 
-  <div class="metrics">
+  <section class="modules-section">
 
-    <article class="metric-card">
-      <span>Vehículos registrados</span>
-      <strong>—</strong>
-      <small>Inventario total</small>
-    </article>
+    <div class="section-heading">
+      <h2>Gestión del sistema</h2>
+      <p>Selecciona el módulo que deseas consultar.</p>
+    </div>
 
-    <article class="metric-card">
-      <span>Clientes registrados</span>
-      <strong>—</strong>
-      <small>Clientes del sistema</small>
-    </article>
+    <div class="modules-grid">
 
-    <article class="metric-card">
-      <span>Rentas activas</span>
-      <strong>—</strong>
-      <small>Vehículos alquilados</small>
-    </article>
+      <a routerLink="/vehicles" class="module-card">
+        <div class="module-icon vehicles-icon">🚘</div>
+        <div>
+          <h3>Vehículos</h3>
+          <p>Consulta y administra los vehículos registrados.</p>
+        </div>
+        <span class="module-arrow">→</span>
+      </a>
 
-    <article class="metric-card">
-      <span>Devoluciones</span>
-      <strong>—</strong>
-      <small>Operaciones pendientes</small>
-    </article>
+      <a routerLink="/customers" class="module-card">
+        <div class="module-icon customers-icon">♙</div>
+        <div>
+          <h3>Clientes</h3>
+          <p>Administra la información de los clientes.</p>
+        </div>
+        <span class="module-arrow">→</span>
+      </a>
 
-  </div>
+      <a routerLink="/rentals" class="module-card">
+        <div class="module-icon rentals-icon">▤</div>
+        <div>
+          <h3>Rentas</h3>
+          <p>Consulta y administra las operaciones de renta.</p>
+        </div>
+        <span class="module-arrow">→</span>
+      </a>
+
+      <a routerLink="/categories" class="module-card">
+        <div class="module-icon categories-icon">◈</div>
+        <div>
+          <h3>Categorías</h3>
+          <p>Consulta y administra las categorías de vehículos.</p>
+        </div>
+        <span class="module-arrow">→</span>
+      </a>
+
+      <a routerLink="/employees" class="module-card">
+        <div class="module-icon employees-icon">♙</div>
+        <div>
+          <h3>Empleados</h3>
+          <p>Administra la información de los empleados.</p>
+        </div>
+        <span class="module-arrow">→</span>
+      </a>
+
+    </div>
+
+  </section>
 
   <section class="information-card">
-    <h2>Gestión de operaciones</h2>
+    <h2>Vehicle Rental Management System</h2>
     <p>
-      Utiliza el menú lateral para administrar vehículos,
-      clientes, rentas y categorías.
+      Plataforma para la administración de vehículos, clientes,
+      empleados, categorías y operaciones de renta.
     </p>
   </section>
 
 </div>
+

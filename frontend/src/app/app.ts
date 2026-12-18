@@ -1,4 +1,5 @@
-import { Component, signal } from '@angular/core';
+
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
 @Component({
@@ -6,6 +7,7 @@ import { RouterOutlet } from '@angular/router';
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
+  changeDetection: ChangeDetectionStrategy.Eager
 })
 export class App {
   protected readonly title = signal('frontend');

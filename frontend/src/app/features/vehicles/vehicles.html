@@ -1,19 +1,21 @@
 
-<section class="page-container">
+<section class="vehicles-container">
 
   <header class="page-header">
     <div>
       <h1>Vehículos</h1>
-      <p>Administración del parque vehicular.</p>
+      <p>Administración del catálogo de vehículos.</p>
     </div>
   </header>
 
-  <div class="content-grid">
+  <section class="form-card">
+    <h2>
+      {{ editingId === null ? 'Registrar vehículo' : 'Editar vehículo' }}
+    </h2>
 
-    <section class="form-card">
-      <h2>{{ editingId === null ? 'Registrar vehículo' : 'Editar vehículo' }}</h2>
+    <form (ngSubmit)="saveVehicle()">
 
-      <form (ngSubmit)="saveVehicle()">
+      <div class="form-grid">
 
         <div class="form-group">
           <label for="marca">Marca</label>
@@ -21,9 +23,9 @@
             id="marca"
             type="text"
             name="marca"
-            [(ngModel)]="vehicle.marca"
+            [(ngModel)]="vehicleForm.marca"
             required
-            maxlength="50">
+          />
         </div>
 
         <div class="form-group">
@@ -32,94 +34,116 @@
             id="modelo"
             type="text"
             name="modelo"
-            [(ngModel)]="vehicle.modelo"
+            [(ngModel)]="vehicleForm.modelo"
             required
-            maxlength="50">
+          />
         </div>
 
         <div class="form-group">
           <label for="categoria">Categoría</label>
           <select
             id="categoria"
-            name="categoria"
-            [(ngModel)]="vehicle.idCategoria"
-            required>
-            <option [ngValue]="0">Selecciona una categoría</option>
+            name="idCategoria"
+            [(ngModel)]="vehicleForm.idCategoria"
+            required
+          >
+            <option [ngValue]="0" disabled>
+              Selecciona una categoría
+            </option>
+
             <option
               *ngFor="let category of categories"
-              [ngValue]="category.id">
+              [ngValue]="category.id"
+            >
               {{ category.nombre }}
             </option>
           </select>
         </div>
 
+      </div>
+
+      <div class="form-actions">
         <button type="submit" [disabled]="loading">
-          {{ loading ? 'Guardando...' : editingId === null ? 'Registrar' : 'Actualizar' }}
+          {{ editingId === null ? 'Registrar' : 'Guardar cambios' }}
         </button>
 
         <button
+          *ngIf="editingId !== null"
           type="button"
           class="secondary-button"
-          *ngIf="editingId !== null"
-          (click)="resetForm()">
-          Cancelar edición
+          (click)="cancelEdit()"
+        >
+          Cancelar
         </button>
-
-      </form>
-
-      <p class="success-message" *ngIf="successMessage">
-        {{ successMessage }}
-      </p>
-
-      <p class="error-message" *ngIf="errorMessage">
-        {{ errorMessage }}
-      </p>
-    </section>
-
-    <section class="table-card">
-      <h2>Listado de vehículos</h2>
-
-      <div class="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Marca</th>
-              <th>Modelo</th>
-              <th>Categoría ID</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            <tr *ngFor="let item of vehicles">
-              <td>{{ item.id }}</td>
-              <td>{{ item.marca }}</td>
-              <td>{{ item.modelo }}</td>
-              <td>{{ item.idCategoria }}</td>
-              <td class="actions">
-                <button type="button" (click)="editVehicle(item)">
-                  Editar
-                </button>
-
-                <button
-                  type="button"
-                  class="delete-button"
-                  (click)="deleteVehicle(item.id)">
-                  Eliminar
-                </button>
-              </td>
-            </tr>
-
-            <tr *ngIf="vehicles.length === 0">
-              <td colspan="5" class="empty-message">
-                No hay vehículos registrados.
-              </td>
-            </tr>
-          </tbody>
-        </table>
       </div>
-    </section>
 
-  </div>
+    </form>
+
+    <p class="error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </p>
+
+    <p class="success-message" *ngIf="successMessage">
+      {{ successMessage }}
+    </p>
+
+  </section>
+
+  <section class="table-card">
+    <h2>Vehículos registrados</h2>
+
+    <p *ngIf="loading">Cargando vehículos...</p>
+
+    <div class="table-wrapper" *ngIf="!loading">
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Marca</th>
+            <th>Modelo</th>
+            <th>ID categoría</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let vehicle of vehicles">
+            <td>{{ vehicle.id }}</td>
+            <td>{{ vehicle.marca }}</td>
+            <td>{{ vehicle.modelo }}</td>
+            <td>{{ vehicle.idCategoria }}</td>
+
+            <td class="actions">
+              <button
+                type="button"
+                class="edit-button"
+                (click)="editVehicle(vehicle)"
+              >
+                Editar
+              </button>
+
+              <button
+                type="button"
+                class="delete-button"
+                (click)="deleteVehicle(vehicle.id)"
+              >
+                Eliminar
+              </button>
+            </td>
+          </tr>
+
+          <tr *ngIf="vehicles.length === 0">
+            <td colspan="5" class="empty-message">
+              No hay vehículos registrados.
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+
+    </div>
+  </section>
+
 </section>

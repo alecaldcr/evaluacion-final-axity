@@ -1,36 +1,134 @@
 
-import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 
-import { environment } from '../../../environments/environment';
+import { CategoryService } from './category.service';
+
 import {
   CategoryRequest,
   CategoryResponse
 } from '../../shared/models/category.models';
 
-@Injectable({
-  providedIn: 'root'
+@Component({
+  selector: 'app-categories',
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule
+  ],
+  templateUrl: './categories.html',
+  styleUrl: './categories.css',
+  changeDetection: ChangeDetectionStrategy.Eager
 })
-export class CategoryService {
+export class Categories implements OnInit {
 
-  private readonly apiUrl = `${environment.apiUrl}/categories`;
+  categories: CategoryResponse[] = [];
 
-  constructor(private http: HttpClient) {}
+  categoryForm: CategoryRequest = {
+    nombre: ''
+  };
 
-  findAll(): Observable<CategoryResponse[]> {
-    return this.http.get<CategoryResponse[]>(this.apiUrl);
+  searchId: number | null = null;
+  searchedCategory: CategoryResponse | null = null;
+
+  loading = false;
+  errorMessage = '';
+  successMessage = '';
+
+  constructor(
+    private categoryService: CategoryService
+  ) {}
+
+  ngOnInit(): void {
+    this.loadCategories();
   }
 
-  findById(id: number): Observable<CategoryResponse> {
-    return this.http.get<CategoryResponse>(`${this.apiUrl}/${id}`);
+  loadCategories(): void {
+    this.loading = true;
+    this.errorMessage = '';
+
+    this.categoryService.findAll().subscribe({
+      next: (data: CategoryResponse[]) => {
+        this.categories = data;
+        this.loading = false;
+      },
+      error: () => {
+        this.errorMessage = 'No fue posible cargar las categorías.';
+        this.loading = false;
+      }
+    });
   }
 
-  save(category: CategoryRequest): Observable<CategoryResponse> {
-    return this.http.post<CategoryResponse>(this.apiUrl, category);
+  saveCategory(): void {
+    this.loading = true;
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    this.categoryService.save(this.categoryForm).subscribe({
+      next: () => {
+        this.successMessage = 'Categoría registrada correctamente.';
+
+        this.categoryForm = {
+          nombre: ''
+        };
+
+        this.loadCategories();
+      },
+      error: () => {
+        this.errorMessage = 'No fue posible registrar la categoría.';
+        this.loading = false;
+      }
+    });
   }
 
-  delete(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  findCategory(): void {
+    if (this.searchId === null || this.searchId <= 0) {
+      this.errorMessage = 'Ingresa un ID válido.';
+      return;
+    }
+
+    this.loading = true;
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.searchedCategory = null;
+
+    this.categoryService.findById(this.searchId).subscribe({
+      next: (data: CategoryResponse) => {
+        this.searchedCategory = data;
+        this.loading = false;
+      },
+      error: () => {
+        this.errorMessage = 'No se encontró la categoría.';
+        this.loading = false;
+      }
+    });
+  }
+
+  deleteCategory(id: number): void {
+    const confirmed = confirm(
+      '¿Estás seguro de eliminar esta categoría?'
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    this.loading = true;
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    this.categoryService.delete(id).subscribe({
+      next: () => {
+        this.successMessage = 'Categoría eliminada correctamente.';
+        this.searchedCategory = null;
+        this.loadCategories();
+      },
+      error: () => {
+        this.errorMessage = 'No fue posible eliminar la categoría.';
+        this.loading = false;
+      }
+    });
   }
 }
+
