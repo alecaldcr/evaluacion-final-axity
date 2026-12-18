@@ -6,6 +6,91 @@ El proyecto está compuesto por una API REST desarrollada con Java y Spring Boot
 
 Actualmente, el desarrollo contempla la administración de la información del sistema y la autenticación de empleados mediante JSON Web Token (JWT).
 
+# 0. Instalación y ejecución del proyecto con Docker Compose
+
+## Requisitos previos
+
+Para ejecutar el proyecto únicamente se necesita:
+
+- Docker Desktop instalado y en ejecución.
+- Git para clonar el repositorio.
+
+No es necesario instalar Java, Maven, Node.js, Angular ni PostgreSQL. Docker se encarga de construir y ejecutar los servicios.
+
+## 0.1. Clonar el repositorio
+
+```bash
+git clone URL_DEL_REPOSITORIO
+```
+
+Ingresar a la carpeta del proyecto:
+
+```bash
+cd evaluacion-final-axity
+```
+
+## 0.2. Construir y ejecutar los servicios
+
+Desde la carpeta raíz del proyecto, ejecutar:
+
+```bash
+docker compose up --build
+```
+
+Docker Compose construirá las imágenes y levantará los siguientes servicios:
+
+| Servicio | Puerto |
+|---|---|
+| Frontend (Angular) | 4200 |
+| Backend (Spring Boot) | 8080 |
+| Base de datos (PostgreSQL) | 5432 |
+
+Durante la primera ejecución:
+
+1. PostgreSQL crea automáticamente el usuario `vehicle_app`.
+2. Crea la base de datos `vehicle_rental`.
+3. Ejecuta el script `renta_vehiculos_DDL.sql` para crear las tablas.
+4. Ejecuta el script `renta_vehiculos_DML.sql` para insertar los datos iniciales.
+5. Spring Boot se conecta a PostgreSQL.
+6. Angular queda disponible para acceder al sistema.
+
+**Importante:** Los scripts SQL se ejecutan automáticamente únicamente cuando PostgreSQL inicializa un volumen nuevo. En ejecuciones posteriores se conserva la información existente.
+
+## 0.3. Acceder al sistema
+
+Una vez que los contenedores estén levantados, abrir el navegador:
+
+- Frontend: http://localhost:4200
+- Backend: http://localhost:8080
+
+### Usuario de prueba
+
+| Campo | Credencial |
+|---|---|
+| Usuario | `lmartinez` |
+| Contraseña | `LauraVR2026!` |
+
+## 0.4. Detener los servicios
+
+Para detener los contenedores sin eliminar la información de la base de datos:
+
+```bash
+docker compose down
+```
+
+## 0.5. Reiniciar la base de datos desde cero
+
+Si se necesita ejecutar nuevamente los scripts DDL y DML desde una base de datos vacía:
+
+```bash
+docker compose down -v
+docker compose up --build
+```
+
+**Advertencia:** El parámetro `-v` elimina el volumen de PostgreSQL y, por tanto, todos los datos almacenados. Los scripts de inicialización volverán a ejecutarse al crear el volumen nuevo.
+
+---
+
 ## 1. Tecnologías utilizadas
 
 ### Backend

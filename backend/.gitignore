@@ -49,3 +49,8 @@ build/
 ### Sistema operativo ###
 .DS_Store
 Thumbs.db
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
